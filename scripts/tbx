@@ -10,7 +10,7 @@ DEST="${TBX_EXTENSIONS:-$HOME/.config/terminal-browser/extensions}"
 # Copied, not loaded in place: Electron deletes _metadata from an extension it loads, which Chrome still needs.
 sync_extension() {
   local name="$1" id="$2" newest
-  newest="$(ls -d "$CHROME/$id"/*/ 2>/dev/null | sort -V | tail -1)"
+  newest="$(ls -d "$CHROME/$id"/*/ 2>/dev/null | sort -V | tail -1 || true)"
   [ -n "$newest" ] || { echo "tbx: $name is not in Chrome, keeping the current copy" >&2; return 0; }
   cmp -s "$newest/manifest.json" "$DEST/$name/manifest.json" && return 0
   rm -rf "$DEST/$name.new"
