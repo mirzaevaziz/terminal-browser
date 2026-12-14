@@ -9,7 +9,6 @@ const path = require("node:path");
 const { issuedFor } = require("../dist/session/certificates");
 
 const HOST = "site.example";
-const NOW = new Date();
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "certificates-"));
 test.after(() => fs.rmSync(dir, { recursive: true, force: true }));
 
@@ -33,27 +32,27 @@ const site = issue("site", HOST, "middle", SITE);
 const authority = new X509Certificate(root);
 
 test("accepts a site whose chain leads to the authority, with or without the authority in it", () => {
-  assert.equal(issuedFor(HOST, [site, middle, root], authority, NOW), true);
-  assert.equal(issuedFor(HOST, [site, middle], authority, NOW), true);
+  assert.equal(issuedFor(HOST, [site, middle, root], authority, new Date()), true);
+  assert.equal(issuedFor(HOST, [site, middle], authority, new Date()), true);
 });
 
 test("refuses another host name, an expired chain and a missing link", () => {
-  assert.equal(issuedFor("other.example", [site, middle, root], authority, NOW), false);
-  assert.equal(issuedFor(HOST, [site, middle, root], authority, new Date(NOW.getTime() + 60 * 86_400_000)), false);
-  assert.equal(issuedFor(HOST, [site, root], authority, NOW), false);
-  assert.equal(issuedFor(HOST, [], authority, NOW), false);
+  assert.equal(issuedFor("other.example", [site, middle, root], authority, new Date()), false);
+  assert.equal(issuedFor(HOST, [site, middle, root], authority, new Date(Date.now() + 60 * 86_400_000)), false);
+  assert.equal(issuedFor(HOST, [site, root], authority, new Date()), false);
+  assert.equal(issuedFor(HOST, [], authority, new Date()), false);
 });
 
 test("refuses a forged chain that only carries the real authority along", () => {
   issue("fakeroot", "Root", null, CA);
   const forged = issue("forged", HOST, "fakeroot", SITE);
-  assert.equal(issuedFor(HOST, [forged, root], authority, NOW), false);
-  assert.equal(issuedFor(HOST, [forged, read("fakeroot")], authority, NOW), false);
+  assert.equal(issuedFor(HOST, [forged, root], authority, new Date()), false);
+  assert.equal(issuedFor(HOST, [forged, read("fakeroot")], authority, new Date()), false);
 });
 
 test("refuses a site certificate used as an issuer and one not meant for servers", () => {
   const child = issue("child", HOST, "site", SITE);
-  assert.equal(issuedFor(HOST, [child, site, middle, root], authority, NOW), false);
+  assert.equal(issuedFor(HOST, [child, site, middle, root], authority, new Date()), false);
   const client = issue("client", HOST, "middle", SITE.replace("serverAuth", "clientAuth"));
-  assert.equal(issuedFor(HOST, [client, middle, root], authority, NOW), false);
+  assert.equal(issuedFor(HOST, [client, middle, root], authority, new Date()), false);
 });
