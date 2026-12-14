@@ -1,0 +1,31 @@
+#!/bin/bash
+set -euo pipefail
+
+[ "${1:-}" = upgrade ] && exec tbx-update
+
+APP="${XDG_DATA_HOME:-$HOME/.local/share}/terminal-browser/app"
+CHROME="${TBX_CHROME_EXTENSIONS:-$HOME/Library/Application Support/Google/Chrome/Default/Extensions}"
+DEST="${TBX_EXTENSIONS:-$HOME/.config/terminal-browser/extensions}"
+
+# Copied, not loaded in place: Electron deletes _metadata from an extension it loads, which Chrome still needs.
+sync_extension() {
+  local name="$1" id="$2" newest
+  newest="$(ls -d "$CHROME/$id"/*/ 2>/dev/null | sort -V | tail -1)"
+  [ -n "$newest" ] || { echo "tbx: $name is not in Chrome, keeping the current copy" >&2; return 0; }
+  cmp -s "$newest/manifest.json" "$DEST/$name/manifest.json" && return 0
+  rm -rf "$DEST/$name.new"
+  mkdir -p "$DEST"
+  cp -R "$newest" "$DEST/$name.new" || { echo "tbx: could not copy $name" >&2; return 0; }
+  rm -rf "${DEST:?}/$name"
+  mv "$DEST/$name.new" "$DEST/$name"
+}
+
+# A running browser still reads the files it loaded.
+if ! pgrep -f "$APP/browser/dist/main\.js" >/dev/null; then
+  sync_extension vimium dbepggeogbaibhgnhhndojpepiihcmeb
+  sync_extension dark-reader eimadpbcbfnmbkopoojfekhnkhdbieeh
+  sync_extension unhook khncfooichmfjbepaaaebmommgaepoid
+  sync_extension stands-adblocker lgblnfidahcdcjddiepkckcfdhpknnjh
+fi
+
+exec "$APP/bin/terminal-browser" "$@"

@@ -1,0 +1,52 @@
+#!/bin/bash
+set -euo pipefail
+
+SELF="$(realpath "$0")"
+cd "$(dirname "$SELF")/.."
+APP="${XDG_DATA_HOME:-$HOME/.local/share}/terminal-browser/app"
+
+# The merge below can rewrite this file while bash is still reading it.
+main() {
+  [ "$(git branch --show-current)" = extensions ] || { echo "tbx-update: switch to the extensions branch first" >&2; exit 1; }
+  [ -z "$(git status --porcelain)" ] || { echo "tbx-update: commit or finish the changes in $PWD first" >&2; exit 1; }
+
+  git fetch --quiet --tags upstream
+  local tag
+  tag="$(git tag --list 'v*' --sort=-v:refname | head -1)"
+  if ! git merge-base --is-ancestor "$tag" HEAD; then
+    echo "merging $tag"
+    git merge --no-edit "$tag" || {
+      echo "tbx-update: $tag conflicts. Fix and commit it in $PWD, then run tbx-update again. The installed version is untouched." >&2
+      exit 1
+    }
+  fi
+
+  local version
+  version="local-$(git rev-parse --short HEAD)"
+  if [ "$(cat "$APP/VERSION" 2>/dev/null)" = "$version" ]; then
+    echo "up to date ($tag, $version)"
+    exit 0
+  fi
+
+  SHIM="$(mktemp -d)"
+  trap 'rm -rf "$SHIM"' EXIT
+  printf '#!/bin/sh\nexec npx -y %s "$@"\n' "$(node -p 'require("./package.json").packageManager')" > "$SHIM/pnpm"
+  chmod +x "$SHIM/pnpm"
+  export PATH="$SHIM:$PATH"
+
+  pnpm install --frozen-lockfile
+  pnpm --filter @zenbu-labs/pixel build
+  pnpm --filter @zenbu-labs/pixel build:native -- --release
+  pnpm -r --filter '!./pixel/**' build
+  pnpm --filter terminal-browser --filter shared --filter @zenbu-labs/pixel test
+  pnpm build:dist
+
+  if pgrep -f "$APP/browser/dist/main\.js" >/dev/null; then
+    read -r -p "installing closes the open tbx browsers, press enter to continue "
+  fi
+  TERMINAL_BROWSER_SKIP_SETUP=1 pnpm install:dist
+  echo "installed $tag as $version"
+  exit 0
+}
+
+main "$@"
