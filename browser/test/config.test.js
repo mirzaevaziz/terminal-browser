@@ -242,6 +242,20 @@ test("extension paths default to none and resolve against home and the settings 
   ]);
 });
 
+test("certificate authorities map host names to files next to the settings file", () => {
+  const { manager, store } = tempManager();
+  assert.deepEqual(manager.certificateAuthorities(), new Map());
+
+  fs.writeFileSync(
+    store.files.settings,
+    JSON.stringify({ "certificates.authorities": { "site.example": "certificates/root.pem" } }),
+  );
+  assert.deepEqual(
+    manager.certificateAuthorities(),
+    new Map([["site.example", path.join(path.dirname(store.files.settings), "certificates/root.pem")]]),
+  );
+});
+
 test("extension paths that are not a list of strings load nothing and say why", () => {
   const { manager, store, toasts } = tempManager();
   fs.writeFileSync(store.files.settings, JSON.stringify({ "extensions.paths": "~/extensions/lastpass" }));

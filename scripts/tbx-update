@@ -45,6 +45,8 @@ main() {
     read -r -p "installing closes the open tbx browsers, press enter to continue "
   fi
   TERMINAL_BROWSER_SKIP_SETUP=1 pnpm install:dist
+  # The installer points terminal-browser at the app itself, which skips tbx's extension sync and upgrade.
+  printf '#!/bin/sh\nexec "%s" "$@"\n' "$PWD/scripts/tbx" > "${XDG_BIN_HOME:-$HOME/.local/bin}/terminal-browser"
   echo "installed $tag as $version"
   exit 0
 }

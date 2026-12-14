@@ -83,6 +83,7 @@ import { clampDevtoolsFraction, computeLayout, dividerFraction, recordBarHeight 
 
 const DEV_BUILD = !process.env.TERMINAL_BROWSER_DIST_ROOT;
 import type { DevtoolsPlacement, SurfaceLayout } from "./layout";
+import { readAuthorities, trustAuthorities } from "./certificates";
 import { ExtensionWindow, extensionSupport } from "./extensions";
 import { SettingsManager } from "./settings";
 import { Telemetry } from "../telemetry";
@@ -469,6 +470,7 @@ class Session {
     this.applyRenderSettings();
     this.settings.watch();
     this.recalculateLayout();
+    this.trustCertificateAuthorities();
     await this.attachExtensions();
     const restoreId = flagValue(this.argv, "--restore");
     const saved = restoreId ? loadSession(restoreId) : null;
@@ -519,6 +521,12 @@ class Session {
     this.registry.setCdpPort(this.ctx.cdpPort);
     void this.findOwnPane();
     this.render();
+  }
+
+  private trustCertificateAuthorities() {
+    const { trusted, failures } = readAuthorities(this.settings.certificateAuthorities());
+    for (const failure of failures) this.showToast("Could not read certificate", "failed", failure);
+    trustAuthorities(browsingSession(this.partition), trusted);
   }
 
   private async attachExtensions() {

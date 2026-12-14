@@ -91,11 +91,13 @@ function homeRelative(file: string): string {
   return file.startsWith(home + path.sep) ? `~${file.slice(home.length)}` : file;
 }
 
-// Lists are kept out of SETTINGS because the settings modal and `config set` only edit strings.
+// Lists and maps are kept out of SETTINGS because the settings modal and `config set` only edit strings.
 export const EXTENSION_PATHS_KEY = "extensions.paths";
+export const CERTIFICATE_AUTHORITIES_KEY = "certificates.authorities";
 
 const settingsObject = jsonText.pipe(z.record(z.string(), z.unknown()));
 const extensionPaths = z.array(z.string().min(1)).default([]);
+const certificateAuthorities = z.record(z.string().min(1), z.string().min(1)).default({});
 
 function readSettingsObject(file: string): Record<string, unknown> {
   let text = "";
@@ -147,14 +149,23 @@ export class SettingsManager {
   }
 
   extensionPaths(): string[] {
-    const file = this.config.files.settings;
-    const parsed = extensionPaths.safeParse(readSettingsObject(file)[EXTENSION_PATHS_KEY]);
-    if (parsed.success) return parsed.data.map((entry) => absoluteFrom(file, entry));
-    this.host.toast(
-      ` ${path.basename(file)} › ${EXTENSION_PATHS_KEY}: ${parsed.error.issues[0].message}`,
-      "failed",
+    const paths = this.readStructured(EXTENSION_PATHS_KEY, extensionPaths) ?? [];
+    return paths.map((entry) => absoluteFrom(this.config.files.settings, entry));
+  }
+
+  certificateAuthorities(): Map<string, string> {
+    const files = this.readStructured(CERTIFICATE_AUTHORITIES_KEY, certificateAuthorities) ?? {};
+    return new Map(
+      Object.entries(files).map(([host, file]) => [host, absoluteFrom(this.config.files.settings, file)]),
     );
-    return [];
+  }
+
+  private readStructured<T>(key: string, schema: z.ZodType<T>): T | null {
+    const file = this.config.files.settings;
+    const parsed = schema.safeParse(readSettingsObject(file)[key]);
+    if (parsed.success) return parsed.data;
+    this.host.toast(` ${path.basename(file)} › ${key}: ${parsed.error.issues[0].message}`, "failed");
+    return null;
   }
 
   get isOpen(): boolean {
