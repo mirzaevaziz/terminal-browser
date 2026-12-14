@@ -164,17 +164,7 @@ export function configureBrowserSession(target: Session): void {
     });
   });
 
-  target.webRequest.onBeforeRequest({ urls: ["file://*", "file://*/*"] }, (details, callback) => {
-    callback({ cancel: details.resourceType === "xhr" });
-  });
-
-  target.protocol.handle("file", async (request) => {
-    const directory = requestedDirectory(request.url);
-    if (directory) return directoryListing(directory);
-    const range = request.headers.get("range");
-    const ranged = range ? rangeResponse(request.url, range) : null;
-    return ranged ?? net.fetch(request, { bypassCustomProtocolHandlers: true });
-  });
+  target.protocol.handle("file", async (request) => withoutFileReads(await fileResponse(request)));
 
   target.on("will-download", (_event, item, contents) => {
     const onDownload = downloadHandlers.get(contents.id);
@@ -195,6 +185,25 @@ export function configureBrowserSession(target: Session): void {
     item.once("done", (_done, state) => report(state === "completed" ? "done" : "failed"));
     report("progressing");
   });
+}
+
+// Local pages must not read other local files. A webRequest listener could block that too, but Electron stops applying
+// extensions' request rules to a session as soon as it has one.
+function withoutFileReads(response: Response): Response {
+  const headers = new Headers(response.headers);
+  headers.append(
+    "content-security-policy",
+    "connect-src http: https: ws: wss: data: blob:; worker-src http: https: data: blob:",
+  );
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+async function fileResponse(request: Request): Promise<Response> {
+  const directory = requestedDirectory(request.url);
+  if (directory) return directoryListing(directory);
+  const range = request.headers.get("range");
+  const ranged = range ? rangeResponse(request.url, range) : null;
+  return ranged ?? net.fetch(request, { bypassCustomProtocolHandlers: true });
 }
 
 export function persistentPartition(partition: string): string {

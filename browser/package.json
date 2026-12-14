@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@zenbu-labs/pixel": "workspace:*",
+    "electron-chrome-extensions": "4.10.0",
     "pele": "1.12.0",
     "react": "~19.2.0",
     "react-grab": "0.2.0",

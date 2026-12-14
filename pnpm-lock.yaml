@@ -7,6 +7,11 @@ settings:
 overrides:
   katex: 0.18.11
 
+patchedDependencies:
+  electron-chrome-extensions@4.10.0:
+    hash: 3393e02fe495d62a05c7716c00072b44dca4bbe0f0cd2966e7e8877a11e58dfa
+    path: patches/electron-chrome-extensions@4.10.0.patch
+
 importers:
 
   .:
@@ -23,6 +28,9 @@ importers:
       '@zenbu-labs/pixel':
         specifier: workspace:*
         version: link:../pixel/packages/pixel
+      electron-chrome-extensions:
+        specifier: 4.10.0
+        version: 4.10.0(patch_hash=3393e02fe495d62a05c7716c00072b44dca4bbe0f0cd2966e7e8877a11e58dfa)
       pele:
         specifier: 1.12.0
         version: 1.12.0
@@ -1346,6 +1354,9 @@ packages:
 
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
+
+  electron-chrome-extensions@4.10.0:
+    resolution: {integrity: sha512-yGOGqDN38Xn8hP1jGSWUNoQJSmgZvDltZn8ZVFo8GcQQD1DI4NtA/Fv/BzYzUhpevX8C+4aZI3LC/lqzN+/RFQ==}
 
   encodeurl@2.0.1:
     resolution: {integrity: sha512-Ev/hIyePLZtpL98x562lvPtenrUfGr0lfaf44HFZ+hDEwso7ccV9QAZrEVLg0hxNAzygaAFxy2dYaAKKM0G06A==}
@@ -2820,6 +2831,12 @@ snapshots:
       gopd: 1.2.0
 
   ee-first@1.1.1: {}
+
+  electron-chrome-extensions@4.10.0(patch_hash=3393e02fe495d62a05c7716c00072b44dca4bbe0f0cd2966e7e8877a11e58dfa):
+    dependencies:
+      debug: 4.4.3
+    transitivePeerDependencies:
+      - supports-color
 
   encodeurl@2.0.1: {}
 

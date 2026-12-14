@@ -15,3 +15,5 @@ onlyBuiltDependencies:
   - '@zenbu-labs/pixel'
 overrides:
   katex: 0.18.11
+patchedDependencies:
+  electron-chrome-extensions@4.10.0: patches/electron-chrome-extensions@4.10.0.patch

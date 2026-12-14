@@ -7,7 +7,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
   --bundle --platform=node --format=cjs \
   --external:electron '--external:*.node' \
   --alias:shared="$ROOT/shared/src/index.ts" \
-  --define:process.env.NODE_ENV='"production"' \
+  --define:process.env.NODE_ENV='"production"' --define:import.meta.dirname=__dirname \
   --sourcemap --outfile="$2" --log-level=warning
 
 printf '{"type":"commonjs"}\n' > "$(dirname "$2")/package.json"

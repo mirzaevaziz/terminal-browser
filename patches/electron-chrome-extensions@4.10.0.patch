@@ -1,0 +1,38 @@
+diff --git a/dist/chrome-extension-api.preload.js b/dist/chrome-extension-api.preload.js
+index 67d3be4..2b7b8f0 100644
+--- a/dist/chrome-extension-api.preload.js
++++ b/dist/chrome-extension-api.preload.js
+@@ -453,8 +453,7 @@
+             return {
+               ...base,
+               // TODO: provide a backend for browsers to opt-in to
+-              managed: local,
+-              sync: local
++              managed: local
+             };
+           }
+         },
+diff --git a/dist/cjs/index.js b/dist/cjs/index.js
+index a91ca8f..ab5482e 100644
+--- a/dist/cjs/index.js
++++ b/dist/cjs/index.js
+@@ -906,7 +906,6 @@ var _TabsAPI = class _TabsAPI {
+       this.onRemoved(tabId);
+     });
+     this.onCreated(tabId);
+-    this.onActivated(tabId);
+     d4(`Observing tab[${tabId}][${tab.getType()}] ${tab.getURL()}`);
+   }
+   createTabDetails(tab) {
+diff --git a/dist/esm/index.mjs b/dist/esm/index.mjs
+index 4392922..b6185b6 100644
+--- a/dist/esm/index.mjs
++++ b/dist/esm/index.mjs
+@@ -869,7 +869,6 @@ var _TabsAPI = class _TabsAPI {
+       this.onRemoved(tabId);
+     });
+     this.onCreated(tabId);
+-    this.onActivated(tabId);
+     d4(`Observing tab[${tabId}][${tab.getType()}] ${tab.getURL()}`);
+   }
+   createTabDetails(tab) {
