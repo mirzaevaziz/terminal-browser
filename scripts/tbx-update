@@ -7,7 +7,7 @@ APP="${XDG_DATA_HOME:-$HOME/.local/share}/terminal-browser/app"
 
 # The merge below can rewrite this file while bash is still reading it.
 main() {
-  [ "$(git branch --show-current)" = extensions ] || { echo "tbx-update: switch to the extensions branch first" >&2; exit 1; }
+  [ "$(git branch --show-current)" = main ] || { echo "tbx-update: switch to the main branch first" >&2; exit 1; }
   [ -z "$(git status --porcelain)" ] || { echo "tbx-update: commit or finish the changes in $PWD first" >&2; exit 1; }
 
   git fetch --quiet --tags upstream
