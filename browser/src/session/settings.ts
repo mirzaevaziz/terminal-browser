@@ -326,7 +326,7 @@ export class SettingsManager {
     };
   }
 
-  private set(key: string, value: string | undefined) {
+  set(key: string, value: string | undefined) {
     if (!isSettingKey(key)) return;
     if (value !== undefined && !SETTINGS[key].schema.safeParse(value).success) return;
     delete this.modal?.drafts[key];

@@ -152,6 +152,14 @@ export const SETTINGS = {
     default: "on",
     choices: onOff,
   }),
+  "window.toolbar": setting({
+    group: "appearance",
+    label: "Toolbar",
+    hint: "Show the toolbar above the browser tab",
+    schema: z.enum(["on", "off"]),
+    default: "on",
+    choices: onOff,
+  }),
   "window.rounded": setting({
     group: "appearance",
     label: "Rounded Browser tab",

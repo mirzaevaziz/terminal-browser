@@ -295,7 +295,6 @@ class Session {
   private dividerHover = false;
   private dividerDragging = false;
   private dividerRenderAt = 0;
-  private toolbarShown = true;
   private pageMenu:
     | {
         kind: "page";
@@ -1244,9 +1243,7 @@ class Session {
         this.openImport();
         return;
       case "toolbar.toggle":
-        this.toolbarShown = !this.toolbarShown;
-        this.recalculateLayout();
-        this.render();
+        this.settings.set("window.toolbar", this.toolbarShown() ? "off" : "on");
         return;
       case "zoom.in":
         this.applyZoom(1);
@@ -2269,7 +2266,7 @@ class Session {
       case "devtools.toggle":
         return this.tabs.active?.devtools ? "Close devtools" : "Open devtools";
       case "toolbar.toggle":
-        return this.toolbarShown ? "Hide toolbar" : "Show toolbar";
+        return this.toolbarShown() ? "Hide toolbar" : "Show toolbar";
       default:
         return commandLabel(id);
     }
@@ -2300,11 +2297,15 @@ class Session {
         padded: this.settings.get("window.padding") === "on",
         bordered: this.settings.get("window.border") === "on",
         rounded: this.settings.get("window.rounded") === "on",
-        toolbar: reviewing || this.toolbarShown,
+        toolbar: reviewing || this.toolbarShown(),
       },
     );
     this.layout = result.chrome;
     this.surfaceLayout = result.surface;
+  }
+
+  private toolbarShown(): boolean {
+    return this.settings.get("window.toolbar") === "on";
   }
 
   private devtoolsPlacement(): DevtoolsPlacement | null {
